@@ -402,23 +402,38 @@ Cuando se realizó la revisión el vehículo llegó en peor estado del original,
 | **RN - 007** | X | | X | | | | | | | X | X | | | | | | X | | | X |
 | **RN - 008** | | X | X | | | | | X | X | | | X | | | | | | X | X | X |
 
-
-
 -- fin entregable 2 --
 
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
+![Modelado Relacional](images/Modelado_Relacional.jpg)
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- si se identificaron jerarquías en el MC.
+Jerarquía a transformar Generalización con Usuario como superclase y Cliente, Administrador y Mecánico como subclases, definida como completa y disjunta.
 
+Estrategia elegida: Separación (una tabla para la superclase y una por cada subclase) Usuarios almacena los atributos comunes (nombre, correo, contraseña), mientras que cada subclase tiene su propia tabla con sus atributos específicos y una clave foránea única (#@usuarioId) hacia Usuarios para garantizar la relación 1:1.
+
+Motivos de la elección
+
+- Sin valores nulos innecesarios: Clientes (dni, teléfono, fecha carnet) y los empleados (id trabajador) tienen atributos distintos. Una tabla única obligaría a permitir NULL en campos obligatorios según el rol.
+
+- Integridad referencial estricta: Solo Clientes se relaciona con Reservas y solo Mecánicos con Revisiones. Separar las tablas permite que el SGBD impida a nivel de clave foránea que un administrador reserve un coche.
+
+- Unicidad y autenticación centralizada: El correo se valida como único globalmente en Usuarios, simplificando el inicio de sesión en una sola tabla y evitando duplicados entre roles.
+
+- Superioridad frente a alternativas: Evita tanto los nulos de la tabla única como la duplicidad de datos y consultas múltiples de crear solo tablas para las subclases.
+
+- Escalabilidad: Añadir nuevos roles en el futuro solo requiere crear una tabla adicional referenciando a Usuarios.
+
+Limitaciones y control.
+
+- Completa y disjunta: El modelo relacional no impide por sí solo crear un Usuario sin subclase o asignarlo a dos subclases a la vez; esto se garantiza mediante transacciones en la aplicación o triggers.
+
+- Coste de consulta: Requiere un JOIN entre Usuarios y la subclase para obtener todos los datos del perfil, un coste mínimo frente a la integridad obtenida.
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
 
-- Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
-- Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
 
 
 Se consideran todo tipo de constraints declarativas (aquellas definidas durante el CREATE TABLE).
