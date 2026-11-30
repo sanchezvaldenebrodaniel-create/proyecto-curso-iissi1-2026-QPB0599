@@ -1,4 +1,4 @@
-#(RF-010):Lista todos los vehícusuarioslos de la tabla Vehiculos cuyo estado  actual sea 'en mantenimiento',
+#(RF-010):Lista todos los vehícuslos de la tabla Vehiculos cuyo estado  actual sea 'en mantenimiento',
 # mostrando su matrícula, marca y modelo .
 
 SELECT matricula,marca,modelo 
