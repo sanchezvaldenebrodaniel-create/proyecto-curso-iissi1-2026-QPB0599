@@ -406,37 +406,46 @@ Cuando se realizó la revisión el vehículo llegó en peor estado del original,
 
 ## 7. Modelo relacional en 3FN
 
-Usuarios (!id, #correo, nombre, contraseña)
+- Usuarios (!id, #correo, nombre, contraseña)
+
 PK (id)
 AK (correo)
 
-Clientes (!id, @usuarioId, #dni, #teléfono, fecha_carnet) 
+- Clientes (!id, @usuarioId, #dni, #teléfono, fecha_carnet) 
+
 PK (id)
 AK (dni)
 AK (teléfono)
 FK ( usuarioId | Usuarios )
 
-Administradores (!id, @usuarioId, #id_trabajador)
-PK (id)
-AK (id_trabajador)
-FK ( usuarioId | Usuarios )
-Mecánicos (!id, @usuarioId, #id_trabajador)
+- Administradores (!id, @usuarioId, #id_trabajador)
+
 PK (id)
 AK (id_trabajador)
 FK ( usuarioId | Usuarios )
 
-Oficinas (!id, #telefono, ubicacion_recogida, ubicacion_devolucion, horario)
+- Mecánicos (!id, @usuarioId, #id_trabajador)
+
+PK (id)
+AK (id_trabajador)
+FK ( usuarioId | Usuarios )
+
+- Oficinas (!id, #telefono, ubicacion_recogida, ubicacion_devolucion, horario)
+
 PK (id)
 AK (teléfono)
 
-Seguros (!id, servicio_Basico, servicio_Premium, precio)
+- Seguros (!id, servicio_Basico, servicio_Premium, precio)
+
 PK (id)
 
-Vehiculos (!id, #matricula, tipo, precio, marca, modelo, estado)
+- Vehiculos (!id, #matricula, tipo, precio, marca, modelo, estado)
+
 PK (id)
 AK (matrícula)
 
-Reservas (!id, #numero_reserva, fecha_recogida, fecha_devolucion, fecha_limite, combustible_inicial, combustible_final, @clienteId, @clienteCancelaId, @vehiculoId, @seguroId, @oficinaId, @extraId)
+- Reservas (!id, #numero_reserva, fecha_recogida, fecha_devolucion, fecha_limite, combustible_inicial, combustible_final, @clienteId, @clienteCancelaId, @vehiculoId, @seguroId, @oficinaId, @extraId)
+
 PK (id)
 AK ( número_reserva)
 FK ( clienteRealizaId | Clientes )
@@ -447,18 +456,22 @@ FK ( oficinaRecogidaId | Oficinas)
 FK (oficinaDevolucionId | Oficinas)
 FK ( extraId | Extras)
 
-Ofertas (!id, @reservaId, descuento_total, oferta_mes, oferta_fidelidad)
+- Ofertas (!id, @reservaId, descuento_total, oferta_mes, oferta_fidelidad)
+
 PK (id)
 FK ( reservaId | Reservas)
 
-Facturas (!id, @reservaId, importe_total, penalizacion_cancelacion, penalizacion_combustible)
+- Facturas (!id, @reservaId, importe_total, penalizacion_cancelacion, penalizacion_combustible)
+
 PK (id)
 FK (reservaId | Reserva)
 
-Extras (!id, #tipo) 
+- Extras (!id, #tipo) 
+
 PK (id)
  
-Revisiones (!id, fecha, observaciones, nivel_combustible, @vehiculoId, @mecanicoId)
+- Revisiones (!id, fecha, observaciones, nivel_combustible, @vehiculoId, @mecanicoId)
+
 PK (id)
 FK ( vehiculoId | Vehiculos)
 FK (mecanicoId | Mecanicos)
