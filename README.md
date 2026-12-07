@@ -249,34 +249,49 @@ Es obligatorio que cada vehículo pase una revisión después de cada cliente.
 #### 4.1.3. Pruebas de aceptación.
 
 - RN-001 Restricción de disponibilidad - Pruebas de aceptación
+
 El vehículo se asigna a la reserva con éxito si su estado actual es Disponible.
+
 El vehículo no se puede reservar (ni aparece en los resultados de búsqueda) si su estado actual es En mantenimiento o Alquilado.
 
 - RN-002 Restricción de fecha - Pruebas de aceptación
+
 Si al registrar la devolución la fecha real de entrega es menor o igual a la fecha límite pactada en la reserva, el sistema cierra el alquiler con éxito sin incidencias ni cargos extra.
+
 Si la fecha real de devolución supera la fecha límite pactada en la reserva, el sistema detecta el incumplimiento de la fecha acordada y aplica automáticamente la penalización correspondiente (recargo del 20% del precio diario del vehículo por cada fracción de retraso) para poder cerrar la reserva.
 
 - RN-003 Penalización de combustible - Pruebas de aceptación
+
 Si al registrar la devolución el nivel de combustible final es igual o mayor que enivel de combustible inicial registrado en la entrega, la reserva se cierra sin aplicar ningún cargo adicional por combustible.
+
 Si el nivel de combustible final es estrictamente menor que el nivel de combustible inicial, el sistema calcula y añade automáticamente un cargo adicional por repostaje al importe final del alquiler.
 
 - RN-004 Penalización de cancelación - Pruebas de aceptación
+
 Si se solicita la cancelación de la reserva en una fecha igual o anterior a la fecha límite establecida, el sistema cancela la reserva sin aplicar ningún cargo adicional.
+
 Si el sistema detecta que la cancelación se realiza posteriormente a la fecha límite pactada, aplica automáticamente el cargo adicional por cancelación fuera de plazo.
 
 - RN-005 Obligatoriedad de contratación de seguro - Pruebas de aceptación
+
 La reserva se finaliza y confirma correctamente cuando se ha seleccionado obligatoriamente una de las dos modalidades de seguro disponibles.
+
 El sistema impide finalizar la reserva y muestra un aviso de validación si no se ha seleccionado ninguno de los dos tipos de seguro.
 
-- RN-006 Restricción de antigüedad de carnet - Pruebas de aceptació
+- RN-006 Restricción de antigüedad de carnet - Pruebas de aceptación
+
 La reserva se confirma con éxito si la fecha de expedición del carnet de conducir del cliente tiene una antigüedad igual o superior a 1 año respecto a la fecha de recogida del vehículo.
+
 La reserva no se crea y el sistema rechaza la operación si el carnet del cliente tiene menos de 1 año de antigüedad respecto a la fecha de recogida.
 
 - RN-007 Oferta de fidelidad - Pruebas de aceptación
+
 Para un mismo cliente, las reservas 1, 2, 3 y 4 se facturan con la tarifa estándar sin aplicar ningún descuento de fidelidad.
+
 Al realizar la 5.ª reserva de ese mismo cliente (y en cada múltiplo de 5: 10.ª, 15.ª, etc.), el sistema detecta el acumulado y aplica automáticamente la oferta de fidelidad sobre el importe de la reserva.
 
 - RN-008 Mantenimiento de los vehículos - Pruebas de aceptación
+
 Al registrar la devolución de un vehículo tras finalizar el servicio con un cliente, el sistema cambia automáticamente su estado a En mantenimiento / En revisión, bloqueando su asignación a nuevos clientes.
 
 ### 4.2. Mapa de historias de usuario (opcional).
