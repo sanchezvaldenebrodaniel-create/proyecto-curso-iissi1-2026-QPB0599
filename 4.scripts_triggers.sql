@@ -9,9 +9,10 @@ DROP TRIGGER IF EXISTS antiguedad_carnet;
 DROP TRIGGER IF EXISTS oferta_fidelidad;
 DROP TRIGGER IF EXISTS vehiculo_a_mantenimiento;
 
--- BLOQUE 1: REGLAS DE NEGOCIO (RN-001 a RN-008)
+-- BLOQUE 1: REGLAS DE NEGOCIO Y PRUEBAS DE ACEPTACIÓN (RN-001 a RN-008)
 
 -- RN-001: Un vehículo no puede ser reservado si está en mantenimiento o alquilado
+
 DELIMITER //
 CREATE TRIGGER disponibilidad_vehiculo
 BEFORE INSERT ON Reservas
@@ -30,7 +31,24 @@ BEGIN
 END //
 DELIMITER ;
 
--- RN-002: Un vehículo no puede ser devuelto más tarde de la fecha de devolución pactada
+-- PRUEBAS DE ACEPTACIÓN RN-001:
+
+-- Caso positivo (Vehículo disponible -> Se crea la reserva):
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES (901, '2026-12-10', '2026-12-15', 'activa', 50, '2026-12-08', 90001, 1, 1, 1, 1, 1);
+
+-- Caso negativo (Vehículo en mantenimiento -> DEBE FALLAR):
+UPDATE Vehiculos SET tipo_estado = 'en_mantenimiento' WHERE id = 1;
+INSERT INTO Reservas (fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES ('2026-12-20', '2026-12-25', 'activa', 50, '2026-12-18', 90002, 1, 1, 1, 1, 1);
+
+-- Eliminar prueba de aceptacion
+DELETE FROM Reservas WHERE id = 901;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+
+-- RN-002: Un vehículo no puede ser devuelto más tarde de la fecha pactada
+
 DELIMITER //
 CREATE TRIGGER restriccion_fecha_devolucion
 BEFORE UPDATE ON Reservas
@@ -45,7 +63,19 @@ BEGIN
 END //
 DELIMITER ;
 
--- RN-003: Si combustible_final < combustible_inicial, se suma penalización (2.00€ por litro faltante)
+-- PRUEBAS DE ACEPTACIÓN RN-002:
+
+-- Caso negativo (Devolución posterior a fecha pactada -> DEBE FALLAR):
+UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-18' WHERE id = 901;
+
+-- Caso positivo (Devolución en fecha pactada o anterior -> Se cierra con éxito):
+UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-15' WHERE id = 901;
+
+-- Eliminar prueba de aceptacion
+DELETE FROM Reservas WHERE id = 902;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+
+-- RN-003: Si combustible_final < combustible_inicial, penalización (2.00€/litro)
 DELIMITER //
 CREATE TRIGGER penalizacion_combustible
 AFTER UPDATE ON Reservas
@@ -66,7 +96,24 @@ BEGIN
 END //
 DELIMITER ;
 
+-- PRUEBAS DE ACEPTACIÓN RN-003:
+
+-- Caso sin penalizacion
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES (903, '2026-12-01', '2026-12-05', 'activa', 50, '2026-11-29', 90030, 1, 1, 1, 1, 1);
+INSERT INTO facturas (reservaId, importe_total, penalizacion_combustible) VALUES (903, 150.00, 0.00);
+
+-- Caso con penalización (Devuelve 40L de 50L -> Suma 20.00€):
+UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-05', combustible_final = 40 WHERE id = 903;
+SELECT reservaId, penalizacion_combustible, importe_total FROM facturas WHERE reservaId = 903;
+
+-- Eliminar prueba de aceptacion
+DELETE FROM facturas WHERE reservaId = 903;
+DELETE FROM Reservas WHERE id = 903;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
 -- RN-004: Si se cancela después de la fecha_limite, penalización de 50.00€
+
 DELIMITER //
 CREATE TRIGGER penalizacion_cancelacion
 AFTER UPDATE ON Reservas
@@ -85,7 +132,31 @@ BEGIN
 END //
 DELIMITER ;
 
+-- PRUEBAS DE ACEPTACIÓN RN-004:
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+
+-- Caso 1 (Cancelación en plazo -> Sin penalización):
+INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES (9041, '2026-12-20', '2026-12-25', 'activa', 50, DATE_ADD(CURDATE(), INTERVAL 2 DAY), 90041, 1, 1, 1, 1, 1);
+INSERT INTO facturas (reservaId, importe_total, penalizacion_cancelacion) VALUES (9041, 100.00, 0.00);
+
+UPDATE Reservas SET estado = 'cancelada' WHERE id = 9041;
+SELECT reservaId, penalizacion_cancelacion, importe_total FROM facturas WHERE reservaId = 9041;
+
+-- Caso 2 (Cancelación fuera de plazo -> Suma 50.00€):
+INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES (9042, '2026-12-20', '2026-12-25', 'activa', 50, DATE_SUB(CURDATE(), INTERVAL 1 DAY), 90042, 1, 1, 1, 1, 1);
+INSERT INTO facturas (reservaId, importe_total, penalizacion_cancelacion) VALUES (9042, 100.00, 0.00);
+
+UPDATE Reservas SET estado = 'cancelada' WHERE id = 9042;
+SELECT reservaId, penalizacion_cancelacion, importe_total FROM facturas WHERE reservaId = 9042;
+
+-- Eliminar prueba de aceptacion
+DELETE FROM facturas WHERE reservaId IN (9041, 9042);
+DELETE FROM Reservas WHERE id IN (9041, 9042);
+
 -- RN-005: Es obligatorio tener al menos un tipo de seguro (básico o premium)
+
 DELIMITER //
 CREATE TRIGGER seguro_obligatorio
 BEFORE INSERT ON Reservas
@@ -106,7 +177,20 @@ BEGIN
 END //
 DELIMITER ;
 
+-- PRUEBAS DE ACEPTACIÓN RN-005:
+
+-- Caso Positivo
+INSERT INTO Seguros (id, seguro_basico, seguro_premium, precio) VALUES (951, FALSE, FALSE, 0.00);
+
+-- Caso negativo (Sin ningún seguro -> DEBE FALLAR):
+INSERT INTO Reservas (fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES ('2026-12-14', '2026-12-16', 'activa', 50, '2026-12-12', 90051, 1, 1, 951, 1, 1);
+
+-- Eliminar prueba de aceptacion
+DELETE FROM Seguros WHERE id = 951;
+
 -- RN-006: Los clientes deben tener una antigüedad mínima de un año de carnet
+
 DELIMITER //
 CREATE TRIGGER antiguedad_carnet
 BEFORE INSERT ON Reservas
@@ -125,7 +209,22 @@ BEGIN
 END //
 DELIMITER ;
 
+-- PRUEBAS DE ACEPTACIÓN RN-006:
+
+-- Caso Positivo
+INSERT INTO Usuarios (id, nombre, correo, contraseña) VALUES (961, 'Cliente Novel', 'novel@test.com', '1234');
+INSERT INTO Clientes (id, DNI, telefono, fecha_carnet, UsuarioId) VALUES (961, '96100001A', 696100001, DATE_SUB(CURDATE(), INTERVAL 6 MONTH), 961);
+
+-- Caso negativo (Carnet con menos de 1 año -> DEBE FALLAR):
+INSERT INTO Reservas (fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES (CURDATE(), DATE_ADD(CURDATE(), INTERVAL 2 DAY), 'activa', 50, CURDATE(), 90061, 961, 1, 1, 1, 1);
+
+-- Eliminar prueba de aceptacion
+DELETE FROM Clientes WHERE id = 961;
+DELETE FROM Usuarios WHERE id = 961;
+
 -- RN-007: La oferta de fidelidad se aplica cada 5 reservas de un mismo cliente
+
 DELIMITER //
 CREATE TRIGGER oferta_fidelidad
 AFTER INSERT ON Reservas
@@ -144,7 +243,29 @@ BEGIN
 END //
 DELIMITER ;
 
+-- PRUEBAS DE ACEPTACIÓN RN-007:
+
+INSERT INTO Usuarios (id, nombre, correo, contraseña) VALUES (970, 'Cliente Fiel', 'fiel@test.com', '1234');
+INSERT INTO Clientes (id, DNI, telefono, fecha_carnet, UsuarioId) VALUES (970, '97000001C', 697000001, '2020-01-01', 970);
+
+-- Insertamos 5 reservas para el cliente (la 5ª dispara la oferta de 15.00€):
+INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId) VALUES
+(971, '2026-01-10', '2026-01-12', 'finalizada', 50, '2026-01-08', 90071, 970, 1, 1, 1, 1),
+(972, '2026-02-10', '2026-02-12', 'finalizada', 50, '2026-02-08', 90072, 970, 1, 1, 1, 1),
+(973, '2026-03-10', '2026-03-12', 'finalizada', 50, '2026-03-08', 90073, 970, 1, 1, 1, 1),
+(974, '2026-04-10', '2026-04-12', 'finalizada', 50, '2026-04-08', 90074, 970, 1, 1, 1, 1),
+(975, '2026-05-10', '2026-05-12', 'activa',     50, '2026-05-08', 90075, 970, 1, 1, 1, 1);
+
+SELECT * FROM ofertas WHERE reservaId = 975;
+
+-- Eliminar prueba de aceptacion
+DELETE FROM ofertas WHERE reservaId = 975;
+DELETE FROM Reservas WHERE clienteRealizaId = 970;
+DELETE FROM Clientes WHERE id = 970;
+DELETE FROM Usuarios WHERE id = 970;
+
 -- RN-008: Es obligatorio que cada vehículo pase una revisión después de cada cliente
+
 DELIMITER //
 CREATE TRIGGER vehiculo_a_mantenimiento
 AFTER UPDATE ON Reservas
@@ -158,147 +279,15 @@ BEGIN
 END //
 DELIMITER ;
 
--- LIMPIEZA DE TRIGGERS DEL BLOQUE 2
+-- PRUEBAS DE ACEPTACIÓN RN-008:
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
+VALUES (908, '2026-12-01', '2026-12-05', 'activa', 50, '2026-11-29', 90081, 1, 1, 1, 1, 1);
 
-DROP TRIGGER IF EXISTS calculo_precio_reserva_insert;
-DROP TRIGGER IF EXISTS calculo_precio_reserva_update;
-DROP TRIGGER IF EXISTS estado_vehiculo_alquilado;
-DROP TRIGGER IF EXISTS estado_vehiculo_cancelado;
-DROP TRIGGER IF EXISTS estado_vehiculo_revision;
-DROP TRIGGER IF EXISTS generar_factura_reserva;
-DROP TRIGGER IF EXISTS actualizar_factura_cancelacion;
+-- Al finalizar la reserva, el vehículo pasa automáticamente a 'en_mantenimiento':
+UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-05' WHERE id = 908;
+SELECT id, tipo_estado FROM Vehiculos WHERE id = 1;
 
-
--- BLOQUE 2: CÁLCULOS Y CAMBIOS AUTOMÁTICOS ENTRE TABLAS
-
--- 1A. Cálculo automático de precio_total al CREAR la reserva
-DELIMITER //
-CREATE TRIGGER calculo_precio_reserva_insert
-BEFORE INSERT ON Reservas
-FOR EACH ROW
-BEGIN
-    DECLARE v_precio_dia DECIMAL(10,2);
-    DECLARE v_dias INT;
-
-    SELECT precio_dia INTO v_precio_dia
-    FROM Vehiculos
-    WHERE id = NEW.vehiculoId;
-
-    SET v_dias = GREATEST(1, DATEDIFF(NEW.fecha_devolucion, NEW.fecha_recogida));
-    SET NEW.precio_total = v_precio_dia * v_dias;
-END //
-DELIMITER ;
-
--- 1B. Recálculo automático de precio_total si se MODIFICAN fechas o vehículo
-DELIMITER //
-CREATE TRIGGER calculo_precio_reserva_update
-BEFORE UPDATE ON Reservas
-FOR EACH ROW
-BEGIN
-    DECLARE v_precio_dia DECIMAL(10,2);
-    DECLARE v_dias INT;
-
-    IF NEW.fecha_recogida != OLD.fecha_recogida 
-       OR NEW.fecha_devolucion != OLD.fecha_devolucion 
-       OR NEW.vehiculoId != OLD.vehiculoId THEN
-
-        SELECT precio_dia INTO v_precio_dia
-        FROM Vehiculos
-        WHERE id = NEW.vehiculoId;
-
-        SET v_dias = GREATEST(1, DATEDIFF(NEW.fecha_devolucion, NEW.fecha_recogida));
-        SET NEW.precio_total = v_precio_dia * v_dias;
-    END IF;
-END //
-DELIMITER ;
-
--- 2A. Cambiar estado del vehículo a 'alquilado' al confirmar reserva
-DELIMITER //
-CREATE TRIGGER estado_vehiculo_alquilado
-AFTER INSERT ON Reservas
-FOR EACH ROW
-BEGIN
-    UPDATE Vehiculos
-    SET tipo_estado = 'alquilado'
-    WHERE id = NEW.vehiculoId;
-END //
-DELIMITER ;
-
--- 2B. Devolver el vehículo a 'disponible' si la reserva se cancela
-DELIMITER //
-CREATE TRIGGER estado_vehiculo_cancelado
-AFTER UPDATE ON Reservas
-FOR EACH ROW
-BEGIN
-    IF NEW.estado = 'cancelada' AND OLD.estado != 'cancelada' THEN
-        UPDATE Vehiculos
-        SET tipo_estado = 'disponible'
-        WHERE id = NEW.vehiculoId;
-    END IF;
-END //
-DELIMITER ;
-
--- 2C. Devolver el vehículo a 'disponible' tras pasar una revisión (cierra ciclo RN-008)
-DELIMITER //
-CREATE TRIGGER estado_vehiculo_revision
-AFTER INSERT ON Revision
-FOR EACH ROW
-BEGIN
-    UPDATE Vehiculos
-    SET tipo_estado = 'disponible'
-    WHERE id = NEW.vehiculoId;
-END //
-DELIMITER ;
-
--- 3A. Generar factura automáticamente al crear la reserva (Vehículo + Seguro + Extra - Oferta)
-DELIMITER //
-CREATE TRIGGER generar_factura_reserva
-AFTER INSERT ON Reservas
-FOR EACH ROW
-BEGIN
-    DECLARE v_dias INT;
-    DECLARE v_precio_seguro DECIMAL(10,2) DEFAULT 0.00;
-    DECLARE v_precio_extra DECIMAL(10,2) DEFAULT 0.00;
-    DECLARE v_descuento DECIMAL(10,2) DEFAULT 0.00;
-    DECLARE v_total DECIMAL(10,2) DEFAULT 0.00;
-
-    SET v_dias = GREATEST(1, DATEDIFF(NEW.fecha_devolucion, NEW.fecha_recogida));
-
-    -- Obtener precio diario del seguro
-    SELECT COALESCE(precio, 0.00) INTO v_precio_seguro
-    FROM Seguros
-    WHERE id = NEW.seguroId;
-
-    -- Obtener precio diario del extra (si tiene)
-    IF NEW.extraId IS NOT NULL THEN
-        SELECT COALESCE(precio_extra, 0.00) INTO v_precio_extra
-        FROM Extra
-        WHERE id = NEW.extraId;
-    END IF;
-
-    -- Obtener descuento si se le aplicó oferta de fidelidad (RN-007)
-    SELECT COALESCE(descuento_total, 0.00) INTO v_descuento
-    FROM ofertas
-    WHERE reservaId = NEW.id
-    LIMIT 1;
-
-    SET v_total = GREATEST(0.00, NEW.precio_total + v_precio_seguro + v_precio_extra  - v_descuento);
-
-    INSERT INTO facturas (reservaId, importe_total, penalizacion_cancelacion, penalizacion_combustible)
-    VALUES (NEW.id, v_total, 0.00, 0.00);
-END //
-DELIMITER ;
-
--- 3B. Ajustar factura si se cancela la reserva (anula alquiler base y deja solo posible penalización RN-004)
-DELIMITER //
-CREATE TRIGGER actualizar_factura_cancelacion
-AFTER UPDATE ON Reservas
-FOR EACH ROW
-BEGIN
-    IF NEW.estado = 'cancelada' AND OLD.estado != 'cancelada' THEN
-        UPDATE facturas
-        SET importe_total = COALESCE(penalizacion_cancelacion, 0.00)
-        WHERE reservaId = NEW.id;
-    END IF;
-END //
-DELIMITER ;
+-- Eliminar prueba de aceptacion
+DELETE FROM Reservas WHERE id = 908;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
