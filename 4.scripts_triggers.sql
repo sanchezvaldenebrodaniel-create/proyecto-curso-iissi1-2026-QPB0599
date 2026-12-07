@@ -112,6 +112,7 @@ SELECT reservaId, penalizacion_combustible, importe_total FROM facturas WHERE re
 DELETE FROM facturas WHERE reservaId = 903;
 DELETE FROM Reservas WHERE id = 903;
 UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+
 -- RN-004: Si se cancela después de la fecha_limite, penalización de 50.00€
 
 DELIMITER //
