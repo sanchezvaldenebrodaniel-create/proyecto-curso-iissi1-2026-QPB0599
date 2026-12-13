@@ -71,6 +71,52 @@ BEGIN
 END //
 DELIMITER ;
 
+-- 6. RN-004 (Penalización por devolución tardía): Calcula el 20% sobre el precio diario del vehículo por cada día de retraso respecto a la fecha límite.
+DELIMITER //
+CREATE OR REPLACE FUNCTION fCalculaPenalizacionRetraso(p_reservaId INT) RETURNS DECIMAL(10,2)
+BEGIN
+    DECLARE diasRetraso INT DEFAULT 0;
+    DECLARE precioDia DECIMAL(10,2) DEFAULT 0.00;
+    DECLARE penalizacion DECIMAL(10,2) DEFAULT 0.00;
+
+    SELECT DATEDIFF(r.fecha_devolucion_real, r.fecha_limite), v.precio_dia
+    INTO diasRetraso, precioDia
+    FROM Reservas r
+    JOIN Vehiculos v ON r.vehiculoId = v.id
+    WHERE r.id = p_reservaId;
+
+    IF diasRetraso > 0 THEN
+        SET penalizacion = diasRetraso * (precioDia * 0.20);
+    END IF;
+
+    RETURN penalizacion;
+END //
+DELIMITER ;
+
+-- 7. RF-004 (Cálculo de duración del alquiler): Calcula el total de días de alquiler de una reserva (mínimo 1 día) para facilitar el cálculo de tarifas y seguros.
+DELIMITER //
+CREATE OR REPLACE FUNCTION fDiasAlquilerReserva(p_reservaId INT) RETURNS INT
+BEGIN
+    DECLARE dias INT;
+    SELECT GREATEST(DATEDIFF(fecha_devolucion_prevista, fecha_recogida), 1) INTO dias
+    FROM Reservas
+    WHERE id = p_reservaId;
+    RETURN dias;
+END //
+DELIMITER ;
+
+-- 8. RF-010 (Resumen económico del negocio): Suma el importe total de todas las facturas emitidas y pagadas dentro de un rango de fechas concreto.
+DELIMITER //
+CREATE OR REPLACE FUNCTION fIngresosFacturadosPeriodo(p_fechaInicio DATE, p_fechaFin DATE) RETURNS DECIMAL(10,2)
+BEGIN
+    DECLARE totalIngresos DECIMAL(10,2);
+    SELECT IFNULL(SUM(importe_total), 0.00) INTO totalIngresos
+    FROM Facturas
+    WHERE fecha_emision BETWEEN p_fechaInicio AND p_fechaFin;
+    RETURN totalIngresos;
+END //
+DELIMITER ;
+
 
 -- ============================================================================
 --                               PROCEDIMIENTOS
@@ -136,5 +182,50 @@ BEGIN
     UPDATE Vehiculos 
     SET tipo_estado = 'disponible' 
     WHERE id = idVehiculo;
+END //
+DELIMITER ;
+
+
+-- 6. RF-009 (Historial de alquileres por cliente): Muestra todas las reservas realizadas por un cliente concreto junto con la matrícula y modelo del coche.
+DELIMITER //
+CREATE OR REPLACE PROCEDURE pHistorialReservasCliente(p_clienteId INT)
+BEGIN
+    SELECT r.id AS id_reserva, r.fecha_recogida, r.fecha_devolucion_prevista, r.estado, v.matricula, v.marca, v.modelo
+    FROM Reservas r
+    JOIN Vehiculos v ON r.vehiculoId = v.id
+    WHERE r.clienteRealizaId = p_clienteId
+    ORDER BY r.fecha_recogida DESC;
+END //
+DELIMITER ;
+
+-- 7. RF-005 (Check-in / Entrega del vehículo): Registra el nivel de combustible inicial con el que sale el coche y actualiza tanto la reserva como el vehículo a 'alquilado'.
+DELIMITER //
+CREATE OR REPLACE PROCEDURE pRegistrarEntregaVehiculo(p_reservaId INT, p_combustibleInicial INT)
+BEGIN
+    DECLARE idVehiculo INT;
+
+    SELECT vehiculoId INTO idVehiculo
+    FROM Reservas
+    WHERE id = p_reservaId;
+
+    UPDATE Reservas
+    SET combustible_inicial = p_combustibleInicial,
+        estado = 'activa'
+    WHERE id = p_reservaId;
+
+    UPDATE Vehiculos
+    SET tipo_estado = 'alquilado'
+    WHERE id = idVehiculo;
+END //
+DELIMITER ;
+
+-- 8. RF-012 (Control de incidencias y penalizaciones): Lista todas las reservas finalizadas en las que el cliente devolvió el coche con menos combustible o fuera de plazo.
+DELIMITER //
+CREATE OR REPLACE PROCEDURE pListarReservasConIncidencias()
+BEGIN
+    SELECT r.id AS id_reserva, r.clienteRealizaId, r.combustible_inicial, r.combustible_final, r.fecha_limite, r.fecha_devolucion_real
+    FROM Reservas r
+    WHERE r.estado = 'finalizada'
+      AND (r.combustible_final < r.combustible_inicial OR r.fecha_devolucion_real > r.fecha_limite);
 END //
 DELIMITER ;
