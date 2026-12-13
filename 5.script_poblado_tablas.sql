@@ -234,5 +234,12 @@ INSERT INTO ofertas (reservaId, descuento_total, oferta_mes, oferta_fidelidad) V
 (19, 15.00, 0.00, 1.00),
 (20, 20.00, 1.00, 0.00);
 
-/* 11. ESTADOS DE VEHICULOS ALQUILADOS (en_mantenimiento y disponibles ya definidos) */
+/* 11. ESTADOS DE VEHÍCULOS ALQUILADOS (los en_mantenimiento y disponibles ya están definidos) */
 UPDATE Vehiculos SET tipo_estado = 'alquilado' WHERE id IN (5, 9);
+
+
+
+/* Rellenar precio_total en Reservas usando los importes de las facturas ya existentes*/
+UPDATE Reservas r
+JOIN facturas f ON r.id = f.reservaId
+SET r.precio_total = f.importe_total;
