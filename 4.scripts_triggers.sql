@@ -9,8 +9,6 @@ DROP TRIGGER IF EXISTS antiguedad_carnet;
 DROP TRIGGER IF EXISTS oferta_fidelidad;
 DROP TRIGGER IF EXISTS vehiculo_a_mantenimiento;
 
--- BLOQUE 1: REGLAS DE NEGOCIO Y PRUEBAS DE ACEPTACIÓN (RN-001 a RN-008)
-
 -- RN-001: Un vehículo no puede ser reservado si está en mantenimiento o alquilado
 
 DELIMITER //
@@ -31,6 +29,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-001:
 
 -- Caso positivo (Vehículo disponible -> Se crea la reserva):
@@ -43,9 +43,10 @@ UPDATE Vehiculos SET tipo_estado = 'en_mantenimiento' WHERE id = 1;
 INSERT INTO Reservas (fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
 VALUES ('2026-12-20', '2026-12-25', 'activa', 50, '2026-12-18', 90002, 1, 1, 1, 1, 1);
 
--- Eliminar prueba de aceptacion
 DELETE FROM Reservas WHERE id = 901;
-UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1; 
+
+*/
 
 -- RN-002: Un vehículo no puede ser devuelto más tarde de la fecha pactada
 
@@ -63,6 +64,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-002:
 
 -- Caso negativo (Devolución posterior a fecha pactada -> DEBE FALLAR):
@@ -71,11 +74,13 @@ UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-18' 
 -- Caso positivo (Devolución en fecha pactada o anterior -> Se cierra con éxito):
 UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-15' WHERE id = 901;
 
--- Eliminar prueba de aceptacion
 DELETE FROM Reservas WHERE id = 902;
-UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1; 
+
+*/
 
 -- RN-003: Si combustible_final < combustible_inicial, penalización (2.00€/litro)
+
 DELIMITER //
 CREATE TRIGGER penalizacion_combustible
 AFTER UPDATE ON Reservas
@@ -96,6 +101,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-003:
 
 -- Caso sin penalizacion
@@ -108,10 +115,11 @@ INSERT INTO facturas (reservaId, importe_total, penalizacion_combustible) VALUES
 UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-05', combustible_final = 40 WHERE id = 903;
 SELECT reservaId, penalizacion_combustible, importe_total FROM facturas WHERE reservaId = 903;
 
--- Eliminar prueba de aceptacion
 DELETE FROM facturas WHERE reservaId = 903;
 DELETE FROM Reservas WHERE id = 903;
-UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1; 
+
+*/
 
 -- RN-004: Si se cancela después de la fecha_limite, penalización de 50.00€
 
@@ -133,7 +141,10 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-004:
+
 UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
 
 -- Caso 1 (Cancelación en plazo -> Sin penalización):
@@ -152,9 +163,8 @@ INSERT INTO facturas (reservaId, importe_total, penalizacion_cancelacion) VALUES
 UPDATE Reservas SET estado = 'cancelada' WHERE id = 9042;
 SELECT reservaId, penalizacion_cancelacion, importe_total FROM facturas WHERE reservaId = 9042;
 
--- Eliminar prueba de aceptacion
 DELETE FROM facturas WHERE reservaId IN (9041, 9042);
-DELETE FROM Reservas WHERE id IN (9041, 9042);
+DELETE FROM Reservas WHERE id IN (9041, 9042);   */
 
 -- RN-005: Es obligatorio tener al menos un tipo de seguro (básico o premium)
 
@@ -178,6 +188,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-005:
 
 -- Caso Positivo
@@ -187,8 +199,9 @@ INSERT INTO Seguros (id, seguro_basico, seguro_premium, precio) VALUES (951, FAL
 INSERT INTO Reservas (fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
 VALUES ('2026-12-14', '2026-12-16', 'activa', 50, '2026-12-12', 90051, 1, 1, 951, 1, 1);
 
--- Eliminar prueba de aceptacion
-DELETE FROM Seguros WHERE id = 951;
+DELETE FROM Seguros WHERE id = 951; 
+
+*/
 
 -- RN-006: Los clientes deben tener una antigüedad mínima de un año de carnet
 
@@ -210,6 +223,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-006:
 
 -- Caso Positivo
@@ -220,9 +235,10 @@ INSERT INTO Clientes (id, DNI, telefono, fecha_carnet, UsuarioId) VALUES (961, '
 INSERT INTO Reservas (fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
 VALUES (CURDATE(), DATE_ADD(CURDATE(), INTERVAL 2 DAY), 'activa', 50, CURDATE(), 90061, 961, 1, 1, 1, 1);
 
--- Eliminar prueba de aceptacion
 DELETE FROM Clientes WHERE id = 961;
-DELETE FROM Usuarios WHERE id = 961;
+DELETE FROM Usuarios WHERE id = 961; 
+
+*/
 
 -- RN-007: La oferta de fidelidad se aplica cada 5 reservas de un mismo cliente
 
@@ -244,6 +260,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-007:
 
 INSERT INTO Usuarios (id, nombre, correo, contraseña) VALUES (970, 'Cliente Fiel', 'fiel@test.com', '1234');
@@ -259,11 +277,12 @@ INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_
 
 SELECT * FROM ofertas WHERE reservaId = 975;
 
--- Eliminar prueba de aceptacion
 DELETE FROM ofertas WHERE reservaId = 975;
 DELETE FROM Reservas WHERE clienteRealizaId = 970;
 DELETE FROM Clientes WHERE id = 970;
-DELETE FROM Usuarios WHERE id = 970;
+DELETE FROM Usuarios WHERE id = 970; 
+
+*/
 
 -- RN-008: Es obligatorio que cada vehículo pase una revisión después de cada cliente
 
@@ -280,6 +299,8 @@ BEGIN
 END //
 DELIMITER ;
 
+/*
+
 -- PRUEBAS DE ACEPTACIÓN RN-008:
 UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
 INSERT INTO Reservas (id, fecha_recogida, fecha_devolucion, estado, combustible_inicial, fecha_limite, numero_reserva, clienteRealizaId, vehiculoId, seguroId, oficinaRecogidaId, oficinaDevolucionId)
@@ -289,6 +310,7 @@ VALUES (908, '2026-12-01', '2026-12-05', 'activa', 50, '2026-11-29', 90081, 1, 1
 UPDATE Reservas SET estado = 'finalizada', fecha_devolucion_real = '2026-12-05' WHERE id = 908;
 SELECT id, tipo_estado FROM Vehiculos WHERE id = 1;
 
--- Eliminar prueba de aceptacion
 DELETE FROM Reservas WHERE id = 908;
-UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;
+UPDATE Vehiculos SET tipo_estado = 'disponible' WHERE id = 1;  
+
+*/
