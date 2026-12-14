@@ -154,6 +154,62 @@ Quiero: visualizar un listado de todos los vehículos cuyo estado actual sea en 
 
 Para: poder organizar mi jornada de trabajo, localizar los coches que necesitan reparaciones y prepararlos para que vuelvan a estar disponibles.
 
+RF - 011 Consultar historial de reservas de un cliente 
+
+Como: Cliente.
+
+Quiero: visualizar un listado con todas mis reservas pasadas, activas y canceladas.
+
+
+Para: llevar un control personal de los alquileres que he realizado y consultar sus fechas.
+RF - 012 Consultar reservas activas del día.
+
+Como: Trabajador (Administrador).
+
+Quiero: ver una lista de todas las reservas cuya fecha de recogida o devolución coincida con el día de hoy.
+
+Para: saber cuántos coches tengo que entregar y recibir en mi oficina durante la jornada.
+
+RF - 013 Consultar los vehículos más alquilados.
+
+Como: Trabajador (Administrador).
+
+Quiero: saber cuales son los vehículos o qué categorías de coches que acumulan un mayor número de reservas.
+
+Para: analizar cuáles son los modelos más populares entre los clientes
+
+RF - 014 Consultar listado de penalizaciones de un cliente
+
+Como: Trabajador (Administrador).
+
+Quiero: consultar si un cliente específico tiene penalizaciones registradas (por cancelación tardía o falta de combustible) en el sistema.
+
+Para: saber si el cliente tiene pagos pendientes o un historial conflictivo antes de alquilarle otro coche
+
+RF - 015 Consultar los clientes con mayor fidelidad.
+
+Como: Trabajador (Administrador).
+
+Quiero: Obtener una lista con los clientes que más reservas finalizadas han realizado.
+Para: identificar los clientes más fieles y brindarle descuentos.
+
+RF - 016 Ingresos totales mensuales.
+
+Como: trabajador.
+
+Quiero: consultar el ingreso total del mes.
+
+Para: analizar la evolución económica de la empresa.
+
+RF - 017 Extras más demandados.
+
+Como: trabajador.
+
+Quiero: saber cuales son los extras que más contratan los clientes 
+
+Para: Gestionar el stock de esos artículos.
+
+
 #### 4.1.1. Requisitos de información.
 
 - RI - 001 Información sobre los clientes.
