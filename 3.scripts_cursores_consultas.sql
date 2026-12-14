@@ -1,7 +1,7 @@
 
 
--- Consulta 1 (RF-010): Lista todos los vehículos de la tabla Vehiculos cuyo 
--- estado actual sea 'en_mantenimiento', mostrando matrícula, marca y modelo.
+# Consulta 1 (RF-010): Lista todos los vehículos de la tabla Vehiculos cuyo 
+# estado actual sea 'en_mantenimiento', mostrando matrícula, marca y modelo.
 SELECT 
     matricula, 
     marca, 
@@ -11,8 +11,8 @@ WHERE tipo_estado = 'en_mantenimiento'
 ORDER BY matricula ASC;
 
 
--- Consulta 2 (RF-005): Obtén los vehículos disponibles ('disponible') de la 
--- tabla Vehiculos filtrados por una categoría concreta (ej. 'SUV') junto con su precio diario.
+# Consulta 2 (RF-005): Obtén los vehículos disponibles ('disponible') de la 
+# tabla Vehiculos filtrados por una categoría concreta (ej. 'SUV') junto con su precio diario.
 SELECT 
     matricula, 
     marca, 
@@ -25,8 +25,8 @@ WHERE tipo_estado = 'disponible'
 ORDER BY precio_dia ASC;
 
 
--- Consulta 3 (RF-012): Muestra las reservas activas de la tabla Reservas cuya 
--- fecha de recogida o de devolución coincida con el día de hoy.
+# Consulta 3 (RF-012): Muestra las reservas activas de la tabla Reservas cuya 
+# fecha de recogida o de devolución coincida con el día de hoy.
 SELECT 
     numero_reserva, 
     fecha_recogida, 
@@ -42,8 +42,8 @@ ORDER BY fecha_recogida ASC;
 
 
 
--- Consulta 4 (RF-016): Calcula los ingresos totales mensuales (SUM) a partir 
--- de los importes registrados en facturas, agrupando por año y mes.
+# Consulta 4 (RF-016): Calcula los ingresos totales mensuales (SUM) a partir 
+# de los importes registrados en facturas, agrupando por año y mes.
 SELECT 
     YEAR(r.fecha_devolucion) AS anio,
     MONTH(r.fecha_devolucion) AS mes,
@@ -55,8 +55,8 @@ GROUP BY YEAR(r.fecha_devolucion), MONTH(r.fecha_devolucion)
 ORDER BY anio DESC, mes DESC;
 
 
--- Consulta 5 (RF-018): Obtén el importe máximo (MAX), mínimo (MIN) y el total 
--- facturado (SUM) en facturas agrupado por cada tipo de vehículo.
+# Consulta 5 (RF-018): Obtén el importe máximo (MAX), mínimo (MIN) y el total 
+# facturado (SUM) en facturas agrupado por cada tipo de vehículo.
 SELECT 
     v.tipo_vehiculo,
     COUNT(f.id) AS num_facturas,
@@ -70,8 +70,8 @@ GROUP BY v.tipo_vehiculo
 ORDER BY total_facturado DESC;
 
 
--- Consulta 6 (RF-013): Encuentra los vehículos (matrícula, marca y modelo) que 
--- acumulan un mayor número de alquileres en Reservas, ordenados de mayor a menor.
+# Consulta 6 (RF-013): Encuentra los vehículos (matrícula, marca y modelo) que 
+# acumulan un mayor número de alquileres en Reservas, ordenados de mayor a menor.
 SELECT 
     v.matricula,
     v.marca,
@@ -85,8 +85,8 @@ GROUP BY v.id, v.matricula, v.marca, v.modelo, v.tipo_vehiculo
 ORDER BY total_alquileres DESC;
 
 
--- Consulta 7 (RF-017): Obtén el listado de los extras más demandados (Extra), 
--- mostrando cada servicio adicional y el total de veces contratado.
+# Consulta 7 (RF-017): Obtén el listado de los extras más demandados (Extra), 
+# mostrando cada servicio adicional y el total de veces contratado.
 SELECT 
     e.tipo AS extra,
     e.precio_extra,
@@ -99,8 +99,8 @@ ORDER BY veces_contratado DESC;
 
 
 
--- Consulta 8 (RF-011): Muestra el historial completo de reservas de un cliente 
--- específico (por su DNI), incluyendo su nombre, matrícula y fechas del alquiler.
+# Consulta 8 (RF-011): Muestra el historial completo de reservas de un cliente 
+# específico (por su DNI), incluyendo su nombre, matrícula y fechas del alquiler.
 SELECT 
     u.nombre AS nombre_cliente,
     c.DNI,
@@ -120,8 +120,8 @@ WHERE c.DNI = '12345678A'
 ORDER BY r.fecha_recogida DESC;
 
 
--- Consulta 9 (RF-014): Lista los clientes que tienen penalizaciones registradas 
--- en facturas, mostrando su nombre, DNI y el importe total acumulado en recargos.
+# Consulta 9 (RF-014): Lista los clientes que tienen penalizaciones registradas 
+# en facturas, mostrando su nombre, DNI y el importe total acumulado en recargos.
 SELECT 
     u.nombre AS nombre_cliente,
     c.DNI,
@@ -138,8 +138,8 @@ GROUP BY c.id, u.nombre, c.DNI
 ORDER BY total_recargos DESC;
 
 
--- Consulta 10 (RF-015): Encuentra los clientes con mayor fidelidad cruzando 
--- Usuarios, Clientes y Reservas, filtrando aquellos con 5 o más reservas finalizadas.
+# Consulta 10 (RF-015): Encuentra los clientes con mayor fidelidad cruzando 
+# Usuarios, Clientes y Reservas, filtrando aquellos con 5 o más reservas finalizadas.
 SELECT 
     u.nombre AS nombre_cliente,
     u.correo,
@@ -157,8 +157,8 @@ ORDER BY reservas_finalizadas DESC;
 
 # EXTRAS DE LAS 10 OBLIGATORIAS, YA NO SON RF 
 
--- Consulta 11 : Obtén los vehículos de la flota (matrícula, 
--- marca, modelo y categoría) que nunca han sido reservados por ningún cliente.
+# Consulta 11 : Obtén los vehículos de la flota (matrícula, 
+# marca, modelo y categoría) que nunca han sido reservados por ningún cliente.
 SELECT 
     matricula, 
     marca, 
@@ -173,9 +173,9 @@ WHERE id NOT IN (
 ORDER BY tipo_vehiculo ASC, precio_dia ASC;
 
 
--- Consulta 12 : Lista todos los 
--- mecánicos junto con su nombre y el número total de revisiones realizadas, 
--- incluyendo aquellos que aún no han efectuado ninguna revisión.
+# Consulta 12 : Lista todos los 
+# mecánicos junto con su nombre y el número total de revisiones realizadas, 
+# incluyendo aquellos que aún no han efectuado ninguna revisión.
 SELECT 
     Mecanicos.id_trabajador,
     Usuarios.nombre AS nombre_mecanico,
@@ -187,8 +187,8 @@ LEFT JOIN Revision ON Mecanicos.id = Revision.mecanicoId
 GROUP BY Mecanicos.id, Mecanicos.id_trabajador, Usuarios.nombre
 ORDER BY total_revisiones DESC;
 
--- Consulta 13: Calcula la duración media en días 
--- y el importe medio por reserva para cada categoría de vehículo en alquileres finalizados.
+# Consulta 13: Calcula la duración media en días 
+# y el importe medio por reserva para cada categoría de vehículo en alquileres finalizados.
 SELECT 
     Vehiculos.tipo_vehiculo,
     COUNT(Reservas.id) AS alquileres_completados,
@@ -201,9 +201,9 @@ GROUP BY Vehiculos.tipo_vehiculo
 ORDER BY importe_medio_reserva DESC;
 
 
--- Consulta 14: Muestra las reservas entregadas fuera
--- de plazo (fecha_devolucion_real posterior a fecha_devolucion), 
--- indicando los días de retraso, el cliente responsable y la matrícula del coche.
+# Consulta 14: Muestra las reservas entregadas fuera
+# de plazo (fecha_devolucion_real posterior a fecha_devolucion), 
+# indicando los días de retraso, el cliente responsable y la matrícula del coche.
 SELECT 
     Reservas.numero_reserva,
     Usuarios.nombre AS nombre_cliente,
@@ -221,9 +221,9 @@ WHERE Reservas.fecha_devolucion_real IS NOT NULL
 ORDER BY dias_retraso DESC;
 
 
--- Consulta 15: Lista los clientes que han acumulado
--- más de 20.00 € en descuentos aplicados en sus reservas, desglosando 
--- el ahorro por oferta mensual y por fidelidad.
+# Consulta 15: Lista los clientes que han acumulado
+# más de 20.00 € en descuentos aplicados en sus reservas, desglosando 
+# el ahorro por oferta mensual y por fidelidad.
 SELECT 
     Usuarios.nombre AS nombre_cliente,
     Clientes.DNI,
@@ -240,8 +240,8 @@ HAVING SUM(ofertas.descuento_total) > 20.00
 ORDER BY ahorro_total_acumulado DESC;
 
 
--- Consulta 16: Obtén el volumen total  de reservas no canceladas
--- y la facturación generada por cada oficina de recogida.
+# Consulta 16: Obtén el volumen total  de reservas no canceladas
+# y la facturación generada por cada oficina de recogida.
 SELECT 
     oficinas.id AS id_oficina,
     oficinas.ubicacion_recogida,
