@@ -142,7 +142,7 @@ Para: que el sistema compare este dato con el combustible inicial y calcule si d
 
 Como: Administrador.
 
-Quiero: que el sistema detecte si una cancelación se realiza después de la fecha límite y aplique automáticamente una penalización del 20% sobre el precio de la reserva.
+Quiero: que el sistema detecte si una cancelación se realiza después de la fecha límite y aplique automáticamente una penalización de 50€ sobre el precio de la reserva.
 
 Para: proteger los ingresos de la empresa frente a cancelaciones de última hora que dejan vehículos sin uso.
 
