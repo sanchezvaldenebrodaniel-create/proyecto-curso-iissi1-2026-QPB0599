@@ -45,56 +45,56 @@ ORDER BY fecha_recogida ASC;
 # Consulta 4 (RF-016): Calcula los ingresos totales mensuales (SUM) a partir 
 # de los importes registrados en facturas, agrupando por año y mes.
 SELECT 
-    YEAR(r.fecha_devolucion) AS anio,
-    MONTH(r.fecha_devolucion) AS mes,
-    COUNT(f.id) AS total_facturas,
-    SUM(f.importe_total) AS ingresos_mensuales
-FROM facturas f
-JOIN Reservas r ON f.reservaId = r.id
-GROUP BY YEAR(r.fecha_devolucion), MONTH(r.fecha_devolucion)
+    YEAR(reservas.fecha_devolucion) AS anio,
+    MONTH(reservas.fecha_devolucion) AS mes,
+    COUNT(facturas.id) AS total_facturas,
+    SUM(facturas.importe_total) AS ingresos_mensuales
+FROM facturas 
+JOIN Reservas ON facturas.reservaId = reservas.id
+GROUP BY YEAR(reservas.fecha_devolucion), MONTH(reservas.fecha_devolucion)
 ORDER BY anio DESC, mes DESC;
 
 
 # Consulta 5 (RF-018): Obtén el importe máximo (MAX), mínimo (MIN) y el total 
 # facturado (SUM) en facturas agrupado por cada tipo de vehículo.
-SELECT 
-    v.tipo_vehiculo,
-    COUNT(f.id) AS num_facturas,
-    MAX(f.importe_total) AS importe_maximo,
-    MIN(f.importe_total) AS importe_minimo,
-    SUM(f.importe_total) AS total_facturado
-FROM facturas f
-JOIN Reservas r ON f.reservaId = r.id
-JOIN Vehiculos v ON r.vehiculoId = v.id
-GROUP BY v.tipo_vehiculo
+SELECT
+	vehiculos.tipo_vehiculo ,
+	COUNT(facturas.importe_total) AS numero_facturas,
+	MAX(facturas.importe_total) AS importe_maximo,
+	MIN(facturas.importe_total) AS importe_minimo,
+	SUM(facturas.importe_total) AS total_facturado
+FROM facturas
+JOIN reservas ON facturas.reservaId = reservas.id
+JOIN vehiculos ON reservas.vehiculoId = vehiculos.id
+GROUP BY vehiculos.tipo_vehiculo
 ORDER BY total_facturado DESC;
 
 
 # Consulta 6 (RF-013): Encuentra los vehículos (matrícula, marca y modelo) que 
 # acumulan un mayor número de alquileres en Reservas, ordenados de mayor a menor.
 SELECT 
-    v.matricula,
-    v.marca,
-    v.modelo,
-    v.tipo_vehiculo,
-    COUNT(r.id) AS total_alquileres
-FROM Vehiculos v
-JOIN Reservas r ON v.id = r.vehiculoId
-WHERE r.estado <> 'cancelada'
-GROUP BY v.id, v.matricula, v.marca, v.modelo, v.tipo_vehiculo
-ORDER BY total_alquileres DESC;
+	vehiculos.matricula,
+	vehiculos.marca,
+	vehiculos.modelo,
+	vehiculos.tipo_vehiculo,
+	COUNT(reservas.id) AS numero_reservas 
+FROM vehiculos
+JOIN reservas ON vehiculos.id = reservas.vehiculoId
+WHERE reservas.estado <> 'cancelada'
+GROUP BY vehiculos.matricula,vehiculos.marca,vehiculos.modelo,vehiculos.tipo_vehiculo,vehiculos.id
+ORDER BY numero_reservas DESC;
 
 
 # Consulta 7 (RF-017): Obtén el listado de los extras más demandados (Extra), 
 # mostrando cada servicio adicional y el total de veces contratado.
 SELECT 
-    e.tipo AS extra,
-    e.precio_extra,
-    COUNT(r.id) AS veces_contratado
-FROM Extra e
-JOIN Reservas r ON e.id = r.extraId
-WHERE r.estado <> 'cancelada'
-GROUP BY e.id, e.tipo, e.precio_extra
+    extra.tipo AS extra,
+    extra.precio_extra,
+    COUNT(reservas.id) AS veces_contratado
+FROM Extra 
+JOIN Reservas ON extra.id = reservas.extraId
+WHERE reservas.estado <> 'cancelada'
+GROUP BY extra.id, extra.tipo, extra.precio_extra
 ORDER BY veces_contratado DESC;
 
 
@@ -102,55 +102,55 @@ ORDER BY veces_contratado DESC;
 # Consulta 8 (RF-011): Muestra el historial completo de reservas de un cliente 
 # específico (por su DNI), incluyendo su nombre, matrícula y fechas del alquiler.
 SELECT 
-    u.nombre AS nombre_cliente,
-    c.DNI,
-    r.numero_reserva,
-    v.matricula,
-    v.marca,
-    v.modelo,
-    r.fecha_recogida,
-    r.fecha_devolucion,
-    r.estado,
-    r.precio_total
-FROM Usuarios u
-JOIN Clientes c ON u.id = c.UsuarioId
-JOIN Reservas r ON c.id = r.clienteRealizaId
-JOIN Vehiculos v ON r.vehiculoId = v.id
-WHERE c.DNI = '12345678A'
-ORDER BY r.fecha_recogida DESC;
+    usuarios.nombre AS nombre_cliente,
+    clientes.DNI,
+    reservas.numero_reserva,
+    vehiculos.matricula,
+    vehiculos.marca,
+    vehiculos.modelo,
+    reservas.fecha_recogida,
+    reservas.fecha_devolucion,
+    reservas.estado,
+    reservas.precio_total
+FROM Usuarios
+JOIN Clientes  ON usuarios.id = clientes.UsuarioId
+JOIN Reservas ON clientes.id = reservas.clienteRealizaId
+JOIN Vehiculos ON reservas.vehiculoId = vehiculos.id
+WHERE clientes.DNI = '12345678A'
+ORDER BY reservas.fecha_recogida DESC;
 
 
 # Consulta 9 (RF-014): Lista los clientes que tienen penalizaciones registradas 
 # en facturas, mostrando su nombre, DNI y el importe total acumulado en recargos.
 SELECT 
-    u.nombre AS nombre_cliente,
-    c.DNI,
-    SUM(f.penalizacion_combustible) AS total_penalizacion_combustible,
-    SUM(f.penalizacion_cancelacion) AS total_penalizacion_cancelacion,
-    SUM(f.penalizacion_combustible + f.penalizacion_cancelacion) AS total_recargos
-FROM Usuarios u
-JOIN Clientes c ON u.id = c.UsuarioId
-JOIN Reservas r ON c.id = r.clienteRealizaId
-JOIN facturas f ON r.id = f.reservaId
-WHERE f.penalizacion_combustible > 0 
-   OR f.penalizacion_cancelacion > 0
-GROUP BY c.id, u.nombre, c.DNI
+    usuarios.nombre AS nombre_cliente,
+    clientes.DNI,
+    SUM(facturas.penalizacion_combustible) AS total_penalizacion_combustible,
+    SUM(facturas.penalizacion_cancelacion) AS total_penalizacion_cancelacion,
+    SUM(facturas.penalizacion_combustible + facturas.penalizacion_cancelacion) AS total_recargos
+FROM Usuarios
+JOIN Clientes ON usuarios.id = clientes.UsuarioId
+JOIN Reservas ON clientes.id = reservas.clienteRealizaId
+JOIN facturas ON reservas.id = facturas.reservaId
+WHERE facturas.penalizacion_combustible > 0 
+   OR facturas.penalizacion_cancelacion > 0
+GROUP BY clientes.id, usuarios.nombre, clientes.DNI
 ORDER BY total_recargos DESC;
 
 
 # Consulta 10 (RF-015): Encuentra los clientes con mayor fidelidad cruzando 
 # Usuarios, Clientes y Reservas, filtrando aquellos con 5 o más reservas finalizadas.
 SELECT 
-    u.nombre AS nombre_cliente,
-    u.correo,
-    c.DNI,
-    COUNT(r.id) AS reservas_finalizadas
-FROM Usuarios u
-JOIN Clientes c ON u.id = c.UsuarioId
-JOIN Reservas r ON c.id = r.clienteRealizaId
-WHERE r.estado = 'finalizada'
-GROUP BY c.id, u.nombre, u.correo, c.DNI
-HAVING COUNT(r.id) >= 5
+    usuarios.nombre AS nombre_cliente,
+    usuarios.correo,
+    clientes.DNI,
+    COUNT(reservas.id) AS reservas_finalizadas
+FROM Usuarios
+JOIN Clientes ON usuarios.id = clientes.UsuarioId
+JOIN Reservas ON clientes.id = reservas.clienteRealizaId
+WHERE reservas.estado = 'finalizada'
+GROUP BY clientes.id, usuarios.nombre, usuarios.correo, clientes.DNI
+HAVING COUNT(reservas.id) >= 5
 ORDER BY reservas_finalizadas DESC;
 
 ///////////////////////////////////////////////////////////////////////////////
