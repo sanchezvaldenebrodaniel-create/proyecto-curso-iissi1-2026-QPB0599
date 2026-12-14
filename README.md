@@ -74,140 +74,141 @@ Trabajador - Mecánico: Es un empleado con un rol técnico centrado en la logís
 
 ### 4.1. Requisitos funcionales.
 
-- RF - 001 Realizar una reserva.
+## RF - 001 · Realizar una reserva
 
-Como: Cliente.
+**Como:** Cliente.
 
-Quiero: seleccionar un vehículo disponible en unas fechas y oficinas determinadas para confirmar su reserva.
+**Quiero:** seleccionar un vehículo disponible en unas fechas y oficinas determinadas para confirmar su reserva.
 
-Para: asegurar un medio de transporte adaptado a mi viaje.
+**Para:** asegurar un medio de transporte adaptado a mi viaje.
 
-- RF - 002 Cancelar una reserva.
+## RF - 002 · Cancelar una reserva
 
-Como: Cliente.
+**Como:** Cliente.
 
-Quiero: cancelar una reserva a través de la aplicación.
+**Quiero:** cancelar una reserva a través de la aplicación.
 
-Para: anular el servicio si mis planes cambian sin tener que contactar por teléfono con la empresa.
+**Para:** anular el servicio si mis planes cambian sin tener que contactar por teléfono con la empresa.
 
-- RF - 003 Cambiar el estado de un vehículo.
+## RF - 003 · Cambiar el estado de un vehículo
 
-Como: Trabajador (Mecánico o Administrador).
+**Como:** Trabajador (Mecánico o Administrador).
 
-Quiero: actualizar el estado de un vehículo (por ejemplo, pasarlo de mantenimiento a "disponible").
+**Quiero:** actualizar el estado de un vehículo (por ejemplo, pasarlo de mantenimiento a "disponible").
 
-Para: que el sistema refleje la disponibilidad real del stock y los clientes puedan volver a reservarlo.
+**Para:** que el sistema refleje la disponibilidad real del stock y los clientes puedan volver a reservarlo.
 
-- RF - 004 Inicio de sesion. 
+## RF - 004 · Inicio de sesion
 
-Como: Usuario.
+**Como:** Usuario.
 
-Quiero: tener acceso a la aplicación y tener mis datos guardados.
+**Quiero:** tener acceso a la aplicación y tener mis datos guardados.
 
-Para: poder acceder al sistema con el rol de Cliente y gestionar mis propias y/o futuras reservas.
+**Para:** poder acceder al sistema con el rol de Cliente y gestionar mis propias y/o futuras reservas.
 
-- RF - 005 Búsqueda filtrada.
+## RF - 005 · Búsqueda filtrada
 
-Como: Cliente.
+**Como:** Cliente.
 
-Quiero: buscar vehículos filtrando por la categoría tipo Vehículo (económico, SUV, furgoneta, automático).
+**Quiero:** buscar vehículos filtrando por la categoría tipo Vehículo (económico, SUV, furgoneta, automático).
 
-Para: encontrar rápidamente el coche que mejor se ajuste a mis necesidades y preferencias de conducción.
+**Para:** encontrar rápidamente el coche que mejor se ajuste a mis necesidades y preferencias de conducción.
 
-- RF - 006 Añadir extras.
+## RF - 006 · Añadir extras
 
-Como: Cliente.
+**Como:** Cliente.
 
-Quiero: añadir servicios adicionales (GPS, sillas de bebé o conductor adicional) durante el proceso de reserva.
+**Quiero:** añadir servicios adicionales (GPS, sillas de bebé o conductor adicional) durante el proceso de reserva.
 
-Para: adaptar el equipamiento del vehículo a las características específicas de mi viaje.
+**Para:** adaptar el equipamiento del vehículo a las características específicas de mi viaje.
 
-- RF - 007 Contratar seguro de la reserva.
+## RF - 007 · Contratar seguro de la reserva
 
-Como: Cliente.
+**Como:** Cliente.
 
-Quiero: seleccionar un tipoSeguro (Básico o Premium) al formalizar mi alquiler.
+**Quiero:** seleccionar un tipoSeguro (Básico o Premium) al formalizar mi alquiler.
 
-Para: elegir el tipo de seguro que mejor se adapte a mis condiciones.
+**Para:** elegir el tipo de seguro que mejor se adapte a mis condiciones.
 
-- RF - 008 Registrar devolución y nivel de combustible.
+## RF - 008 · Registrar devolución y nivel de combustible
 
-Como: Trabajador (Administrador).
+**Como:** Trabajador (Administrador).
 
-Quiero: registrar el nivel de combustible final (combustible final) en el sistema cuando el cliente devuelve el vehículo en la oficina.
+**Quiero:** registrar el nivel de combustible final (combustible final) en el sistema cuando el cliente devuelve el vehículo en la oficina.
 
-Para: que el sistema compare este dato con el combustible inicial y calcule si debe aplicar automáticamente el cargo por repostaje.
+**Para:** que el sistema compare este dato con el combustible inicial y calcule si debe aplicar automáticamente el cargo por repostaje.
 
-- RF - 009 Aplicar penalización por cancelación tardía.
+## RF - 009 · Aplicar penalización por cancelación tardía
 
-Como: Administrador.
+**Como:** Administrador.
 
-Quiero: que el sistema detecte si una cancelación se realiza después de la fecha límite y aplique automáticamente una penalización del 20% sobre el precio de la reserva.
+**Quiero:** que el sistema detecte si una cancelación se realiza después de la fecha límite y aplique automáticamente una penalización del 20% sobre el precio de la reserva.
 
-Para: proteger los ingresos de la empresa frente a cancelaciones de última hora que dejan vehículos sin uso.
+**Para:** proteger los ingresos de la empresa frente a cancelaciones de última hora que dejan vehículos sin uso.
 
-- RF - 010 Consultar vehículos pendientes de revisión.
+## RF - 010 · Consultar vehículos pendientes de revisión
 
-Como: Trabajador (Mecánico).
+**Como:** Trabajador (Mecánico).
 
-Quiero: visualizar un listado de todos los vehículos cuyo estado actual sea en mantenimiento.
+**Quiero:** visualizar un listado de todos los vehículos cuyo estado actual sea en mantenimiento.
 
-Para: poder organizar mi jornada de trabajo, localizar los coches que necesitan reparaciones y prepararlos para que vuelvan a estar disponibles.
+**Para:** poder organizar mi jornada de trabajo, localizar los coches que necesitan reparaciones y prepararlos para que vuelvan a estar disponibles.
 
-RF - 011 Consultar historial de reservas de un cliente 
+## RF - 011 · Consultar historial de reservas de un cliente
 
-Como: Cliente.
+**Como:** Cliente.
 
-Quiero: visualizar un listado con todas mis reservas pasadas, activas y canceladas.
+**Quiero:** visualizar un listado con todas mis reservas pasadas, activas y canceladas.
 
+**Para:** llevar un control personal de los alquileres que he realizado y consultar sus fechas.
 
-Para: llevar un control personal de los alquileres que he realizado y consultar sus fechas.
-RF - 012 Consultar reservas activas del día.
+## RF - 012 · Consultar reservas activas del día
 
-Como: Trabajador (Administrador).
+**Como:** Trabajador (Administrador).
 
-Quiero: ver una lista de todas las reservas cuya fecha de recogida o devolución coincida con el día de hoy.
+**Quiero:** ver una lista de todas las reservas cuya fecha de recogida o devolución coincida con el día de hoy.
 
-Para: saber cuántos coches tengo que entregar y recibir en mi oficina durante la jornada.
+**Para:** saber cuántos coches tengo que entregar y recibir en mi oficina durante la jornada.
 
-RF - 013 Consultar los vehículos más alquilados.
+## RF - 013 · Consultar los vehículos más alquilados
 
-Como: Trabajador (Administrador).
+**Como:** Trabajador (Administrador).
 
-Quiero: saber cuales son los vehículos o qué categorías de coches que acumulan un mayor número de reservas.
+**Quiero:** saber cuales son los vehículos o qué categorías de coches que acumulan un mayor número de reservas.
 
-Para: analizar cuáles son los modelos más populares entre los clientes
+**Para:** analizar cuáles son los modelos más populares entre los clientes
 
-RF - 014 Consultar listado de penalizaciones de un cliente
+## RF - 014 · Consultar listado de penalizaciones de un cliente
 
-Como: Trabajador (Administrador).
+**Como:** Trabajador (Administrador).
 
-Quiero: consultar si un cliente específico tiene penalizaciones registradas (por cancelación tardía o falta de combustible) en el sistema.
+**Quiero:** consultar si un cliente específico tiene penalizaciones registradas (por cancelación tardía o falta de combustible) en el sistema.
 
-Para: saber si el cliente tiene pagos pendientes o un historial conflictivo antes de alquilarle otro coche
+**Para:** saber si el cliente tiene pagos pendientes o un historial conflictivo antes de alquilarle otro coche
 
-RF - 015 Consultar los clientes con mayor fidelidad.
+## RF - 015 · Consultar los clientes con mayor fidelidad
 
-Como: Trabajador (Administrador).
+**Como:** Trabajador (Administrador).
 
-Quiero: Obtener una lista con los clientes que más reservas finalizadas han realizado.
-Para: identificar los clientes más fieles y brindarle descuentos.
+**Quiero:** Obtener una lista con los clientes que más reservas finalizadas han realizado.
 
-RF - 016 Ingresos totales mensuales.
+**Para:** identificar los clientes más fieles y brindarle descuentos.
 
-Como: trabajador.
+## RF - 016 · Ingresos totales mensuales
 
-Quiero: consultar el ingreso total del mes.
+**Como:** trabajador.
 
-Para: analizar la evolución económica de la empresa.
+**Quiero:** consultar el ingreso total del mes.
 
-RF - 017 Extras más demandados.
+**Para:** analizar la evolución económica de la empresa.
 
-Como: trabajador.
+## RF - 017 · Extras más demandados
 
-Quiero: saber cuales son los extras que más contratan los clientes 
+**Como:** trabajador.
 
-Para: Gestionar el stock de esos artículos.
+**Quiero:** saber cuales son los extras que más contratan los clientes
+
+**Para:** Gestionar el stock de esos artículos.
 
 
 #### 4.1.1. Requisitos de información.
