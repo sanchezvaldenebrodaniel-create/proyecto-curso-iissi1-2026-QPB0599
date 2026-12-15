@@ -153,8 +153,6 @@ GROUP BY clientes.id, usuarios.nombre, usuarios.correo, clientes.DNI
 HAVING COUNT(reservas.id) >= 5
 ORDER BY reservas_finalizadas DESC;
 
-///////////////////////////////////////////////////////////////////////////////
-
 # EXTRAS DE LAS 10 OBLIGATORIAS, YA NO SON RF 
 
 # Consulta 11 : Obtén los vehículos de la flota (matrícula, 
