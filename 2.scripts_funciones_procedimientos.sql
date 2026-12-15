@@ -71,22 +71,20 @@ BEGIN
 END //
 DELIMITER ;
 
--- 6. RN-004 (Penalización por devolución tardía): Calcula el 20% sobre el precio diario del vehículo por cada día de retraso respecto a la fecha límite.
+-- 6. RN-004 (Penalización por devolución tardía): Penalización fija de 50€ en total si existe retraso respecto a la fecha límite.
 DELIMITER //
 CREATE OR REPLACE FUNCTION fCalculaPenalizacionRetraso(p_reservaId INT) RETURNS DECIMAL(10,2)
 BEGIN
     DECLARE diasRetraso INT DEFAULT 0;
-    DECLARE precioDia DECIMAL(10,2) DEFAULT 0.00;
     DECLARE penalizacion DECIMAL(10,2) DEFAULT 0.00;
 
-    SELECT DATEDIFF(r.fecha_devolucion_real, r.fecha_limite), v.precio_dia
-    INTO diasRetraso, precioDia
-    FROM Reservas r
-    JOIN Vehiculos v ON r.vehiculoId = v.id
-    WHERE r.id = p_reservaId;
+    SELECT DATEDIFF(fecha_devolucion_real, fecha_limite)
+    INTO diasRetraso
+    FROM Reservas
+    WHERE id = p_reservaId;
 
     IF diasRetraso > 0 THEN
-        SET penalizacion = diasRetraso * (precioDia * 0.20);
+        SET penalizacion = 50.00;
     END IF;
 
     RETURN penalizacion;
