@@ -128,7 +128,7 @@ CREATE TRIGGER penalizacion_cancelacion
 AFTER UPDATE ON Reservas
 FOR EACH ROW
 BEGIN
-    DECLARE v_multa_cancelacion DECIMAL(10,2) DEFAULT 50.00;
+    DECLARE v_multa_cancelacion DECIMAL(10,2) DEFAULT 00.00;
 
     IF NEW.estado = 'cancelada' AND OLD.estado != 'cancelada' THEN
         IF CURDATE() > NEW.fecha_limite THEN
