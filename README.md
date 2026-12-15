@@ -1,6 +1,6 @@
 # Alquiler de coches.
 
-## Miembros del grupo L8-AM-5 (sustituir).
+## Miembros del grupo L8-AM-5 .
 
 1. Parro Muruve, Pablo.
 1. Fuentes Cuesta, José Joaquín.
