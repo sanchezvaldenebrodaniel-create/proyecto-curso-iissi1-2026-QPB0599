@@ -128,7 +128,7 @@ CREATE TRIGGER penalizacion_cancelacion
 AFTER UPDATE ON Reservas
 FOR EACH ROW
 BEGIN
-    DECLARE v_multa_cancelacion DECIMAL(10,2) DEFAULT 00.00;
+    DECLARE v_multa_cancelacion DECIMAL(10,2) DEFAULT 50.00;
 
     IF NEW.estado = 'cancelada' AND OLD.estado != 'cancelada' THEN
         IF CURDATE() > NEW.fecha_limite THEN
@@ -251,7 +251,8 @@ BEGIN
 
     SELECT COUNT(*) INTO v_num_reservas
     FROM Reservas
-    WHERE clienteRealizaId = NEW.clienteRealizaId;
+    WHERE clienteRealizaId = NEW.clienteRealizaId
+        AND estado != 'cancelada';
 
     IF (v_num_reservas % 5) = 0 THEN
         INSERT INTO ofertas (reservaId, descuento_total, oferta_mes, oferta_fidelidad)
