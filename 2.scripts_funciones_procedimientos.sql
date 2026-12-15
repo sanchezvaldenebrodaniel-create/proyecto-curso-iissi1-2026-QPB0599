@@ -71,7 +71,7 @@ BEGIN
 END //
 DELIMITER ;
 
--- 6. RN-004 (Penalización por devolución tardía): Penalización fija de 50€ en total si existe retraso respecto a la fecha límite.
+-- 6. RN-004 (Penalización por devolución tardía): Penalización fija de 50.00€ en total si existe retraso respecto a la fecha límite.
 DELIMITER //
 CREATE OR REPLACE FUNCTION fCalculaPenalizacionRetraso(p_reservaId INT) RETURNS DECIMAL(10,2)
 BEGIN
@@ -96,25 +96,26 @@ DELIMITER //
 CREATE OR REPLACE FUNCTION fDiasAlquilerReserva(p_reservaId INT) RETURNS INT
 BEGIN
     DECLARE dias INT;
-    SELECT GREATEST(DATEDIFF(fecha_devolucion_prevista, fecha_recogida), 1) INTO dias
+    SELECT GREATEST(DATEDIFF(fecha_devolucion, fecha_recogida), 1) INTO dias
     FROM Reservas
     WHERE id = p_reservaId;
     RETURN dias;
 END //
 DELIMITER ;
 
--- 8. RF-010 (Resumen económico del negocio): Suma el importe total de todas las facturas emitidas y pagadas dentro de un rango de fechas concreto.
+
+-- 8. RF-010 (Resumen económico del negocio): Suma el importe total de las facturas de reservas en un rango de fechas concreto (según fecha_devolucion en Reservas).
 DELIMITER //
 CREATE OR REPLACE FUNCTION fIngresosFacturadosPeriodo(p_fechaInicio DATE, p_fechaFin DATE) RETURNS DECIMAL(10,2)
 BEGIN
     DECLARE totalIngresos DECIMAL(10,2);
-    SELECT IFNULL(SUM(importe_total), 0.00) INTO totalIngresos
-    FROM Facturas
-    WHERE fecha_emision BETWEEN p_fechaInicio AND p_fechaFin;
+    SELECT IFNULL(SUM(f.importe_total), 0.00) INTO totalIngresos
+    FROM facturas f
+    JOIN Reservas r ON f.reservaId = r.id
+    WHERE r.fecha_devolucion BETWEEN p_fechaInicio AND p_fechaFin;
     RETURN totalIngresos;
 END //
 DELIMITER ;
-
 
 -- ============================================================================
 --                               PROCEDIMIENTOS
@@ -183,18 +184,19 @@ BEGIN
 END //
 DELIMITER ;
 
-
 -- 6. RF-009 (Historial de alquileres por cliente): Muestra todas las reservas realizadas por un cliente concreto junto con la matrícula y modelo del coche.
 DELIMITER //
 CREATE OR REPLACE PROCEDURE pHistorialReservasCliente(p_clienteId INT)
 BEGIN
-    SELECT r.id AS id_reserva, r.fecha_recogida, r.fecha_devolucion_prevista, r.estado, v.matricula, v.marca, v.modelo
+    SELECT r.id AS id_reserva, r.fecha_recogida, r.fecha_devolucion, r.estado, v.matricula, v.marca, v.modelo
     FROM Reservas r
     JOIN Vehiculos v ON r.vehiculoId = v.id
     WHERE r.clienteRealizaId = p_clienteId
     ORDER BY r.fecha_recogida DESC;
 END //
 DELIMITER ;
+
+
 
 -- 7. RF-005 (Check-in / Entrega del vehículo): Registra el nivel de combustible inicial con el que sale el coche y actualiza tanto la reserva como el vehículo a 'alquilado'.
 DELIMITER //
